@@ -3,6 +3,7 @@ from datetime import date
 
 from services.academia_service import AcademiaService
 from utils.validacoes import ErroNegocio, formatar_cpf
+import mensalidades
 
 
 def ler_inteiro(mensagem: str) -> int:
@@ -129,7 +130,7 @@ def main() -> None:
     svc = AcademiaService()
     while True:
         print("\n===== SISTEMA DE ACADEMIA =====")
-        print("1. Alunos\n2. Planos\n3. Matrículas\n4. Relatório\n0. Sair")
+        print("1. Alunos\n2. Planos\n3. Matrículas\n4. Relatório\n5. Mensalidades\n0. Sair")
         opcao = input("Opção: ").strip()
         if opcao == "1":
             menu_alunos(svc)
@@ -139,6 +140,8 @@ def main() -> None:
             menu_matriculas(svc)
         elif opcao == "4":
             mostrar_relatorio(svc)
+        elif opcao == "5":
+            mensalidades.menu_mensalidades(svc)
         elif opcao == "0":
             print("Até logo!")
             break
