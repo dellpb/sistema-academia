@@ -24,7 +24,7 @@ automaticamente.
   - não é possível remover aluno ou plano com matrícula ativa;
   - só matrícula ativa gera mensalidades, e uma matrícula não gera mensalidades duas vezes;
   - uma mensalidade já paga não pode ser paga novamente.
-- **Armazenamento:** dados mantidos em memória (RAM) durante a execução; ao fechar o programa, os dados são perdidos.
+- **Persistência:** dados salvos em arquivos JSON na pasta `data/`.
 
 ## Menu principal
 ```
@@ -57,21 +57,38 @@ python -m unittest discover -s tests -t . -v
 
 ## Estrutura de pastas
 ```
-sistema-academia/
+sistema_academia/
 ├── main.py                    # menu interativo
 ├── mensalidades.py            # módulo de mensalidades (gerar, listar, pagar, relatório)
 ├── models/                    # classes Aluno, Plano, Matricula
 ├── services/
-│   └── academia_service.py    # regras de negócio (CRUD e relatório)
+│   ├── academia_service.py    # regras de negócio (CRUD e relatório)
+│   └── storage.py             # persistência em JSON
 ├── utils/validacoes.py        # validações (CPF, telefone, valores, datas)
 ├── tests/                     # testes automatizados (unittest)
+├── data/                      # arquivos JSON gerados em execução
+├── docs/img/                  # capturas de tela da demonstração
 ├── README.md
 └── requirements.txt
 ```
 
 ## Conceitos aplicados
 POO (dataclasses), modularização, tratamento de exceções (`ErroNegocio`), validação de entrada,
-testes automatizados e controle de versão com Git (branches e pull requests).
+persistência de dados, testes automatizados e controle de versão com Git (branches e pull requests).
+
+## Demonstração
+
+Sistema em execução com dados de exemplo (`python main.py`):
+
+![Cadastros](docs/img/demo_cadastros.png)
+
+![Matrículas e relatório](docs/img/demo_matriculas_relatorio.png)
+
+![Validações e regras de negócio](docs/img/demo_validacoes.png)
+
+Testes automatizados:
+
+![Testes](docs/img/demo_testes.png)
 
 ## Fluxo de trabalho (Git)
 

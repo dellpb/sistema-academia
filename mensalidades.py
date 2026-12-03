@@ -1,32 +1,9 @@
-"""Módulo de Mensalidades - gera, lista e baixa as cobranças das matrículas.
 
-Os dados são salvos em data/mensalidades.json (mesma pasta dos outros JSON).
-"""
+"""Módulo de Mensalidades - gera, lista e baixa as cobranças das matrículas (em memória RAM)."""
 import calendar
-import json
 from datetime import date
-from pathlib import Path
 
 from utils.validacoes import ErroNegocio
-
-ARQUIVO = Path(__file__).resolve().parent / "data" / "mensalidades.json"
-
-
-# ---------- Persistência ----------
-def carregar() -> list[dict]:
-    if not ARQUIVO.exists():
-        return []
-    try:
-        with open(ARQUIVO, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (json.JSONDecodeError, OSError):
-        raise ErroNegocio("Não foi possível ler data/mensalidades.json.")
-
-
-def salvar(mensalidades: list[dict]) -> None:
-    ARQUIVO.parent.mkdir(parents=True, exist_ok=True)
-    with open(ARQUIVO, "w", encoding="utf-8") as f:
-        json.dump(mensalidades, f, ensure_ascii=False, indent=2)
 
 
 # ---------- Auxiliares ----------
@@ -81,7 +58,7 @@ def gerar_mensalidades(svc) -> None:
     if not matricula_ativa(matricula):
         raise ErroNegocio("Só é possível gerar mensalidades de matrícula ativa.")
 
-    mensalidades = carregar()
+    mensalidades = svc.mensalidades
     if any(m["matricula_id"] == matricula_id for m in mensalidades):
         raise ErroNegocio("Essa matrícula já tem mensalidades geradas.")
 
@@ -100,7 +77,6 @@ def gerar_mensalidades(svc) -> None:
             "status": "pendente",
             "data_pagamento": None,
         })
-    salvar(mensalidades)
     print(f"{plano.duracao_meses} mensalidades geradas de R$ {plano.valor_mensal:.2f}.")
 
 
@@ -115,34 +91,32 @@ def imprimir(svc, lista: list[dict]) -> None:
 
 
 def listar_mensalidades(svc) -> None:
-    imprimir(svc, carregar())
+    imprimir(svc, svc.mensalidades)
 
 
 def listar_por_aluno(svc) -> None:
     aluno_id = ler_inteiro("ID do aluno: ")
-    imprimir(svc, [m for m in carregar() if m["aluno_id"] == aluno_id])
+    imprimir(svc, [m for m in svc.mensalidades if m["aluno_id"] == aluno_id])
 
 
 def listar_em_aberto(svc) -> None:
-    imprimir(svc, [m for m in carregar() if m["status"] != "paga"])
+    imprimir(svc, [m for m in svc.mensalidades if m["status"] != "paga"])
 
 
 def pagar_mensalidade(svc) -> None:
     mensalidade_id = ler_inteiro("ID da mensalidade: ")
-    mensalidades = carregar()
-    m = next((x for x in mensalidades if x["id"] == mensalidade_id), None)
+    m = next((x for x in svc.mensalidades if x["id"] == mensalidade_id), None)
     if m is None:
         raise ErroNegocio("Mensalidade não encontrada.")
     if m["status"] == "paga":
         raise ErroNegocio("Essa mensalidade já foi paga.")
     m["status"] = "paga"
     m["data_pagamento"] = date.today().isoformat()
-    salvar(mensalidades)
     print(f"Pagamento de R$ {m['valor']:.2f} registrado.")
 
 
 def relatorio_mensalidades(svc) -> None:
-    mensalidades = carregar()
+    mensalidades = svc.mensalidades
     pagas = [m for m in mensalidades if m["status"] == "paga"]
     atrasadas = [m for m in mensalidades if situacao(m) == "ATRASADA"]
     pendentes = [m for m in mensalidades if situacao(m) == "PENDENTE"]
